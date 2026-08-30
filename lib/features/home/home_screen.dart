@@ -118,12 +118,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final streak = prog['streak'] as Map<String, dynamic>;
     final level = prog['level'] as Map<String, dynamic>;
 
+    final primary = Theme.of(context).colorScheme.primary;
+
     return RefreshIndicator(
-      color: SnickyColors.terracotta,
+      color: primary,
       onRefresh: () => _load(silent: true),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
-            SnickySpacing.md, SnickySpacing.sm, SnickySpacing.md, 110),
+            SnickySpacing.md, SnickySpacing.md, SnickySpacing.md, 110),
         children: [
           // ── header: greeting + streak flame ──
           Row(
@@ -138,11 +140,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Theme.of(context)
                                 .colorScheme
                                 .onSurface
-                                .withValues(alpha: 0.6))),
+                                .withValues(alpha: 0.55))),
+                    const SizedBox(height: 2),
                     Text(
                       '${user['display_name']} ${user['avatar_emoji'] ?? ''}',
                       style: const TextStyle(
-                          fontSize: 24,
+                          fontSize: 26,
                           fontWeight: FontWeight.w800,
                           fontFamily: 'Georgia'),
                     ),
@@ -152,39 +155,29 @@ class _HomeScreenState extends State<HomeScreen> {
               _StreakBadge(days: streak['current'] as int),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Together with ${user['partner_name']} ${user['partner_emoji'] ?? '💚'} · ${prog['days_together']} day${prog['days_together'] == 1 ? '' : 's'}',
-            style: TextStyle(
-                fontSize: 12.5,
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.55)),
-          ),
-          const SizedBox(height: SnickySpacing.lg),
+          const SizedBox(height: 28),
 
           // ── calendar strip ──
           _CalendarStrip(events: _calendar),
-          const SizedBox(height: SnickySpacing.lg),
+          const SizedBox(height: 28),
 
           // ── Today's Snick hero ──
           Row(
             children: [
               const Text("Today's Snick",
                   style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 19,
                       fontWeight: FontWeight.w800,
                       fontFamily: 'Georgia')),
               const Spacer(),
-              Text('$doneToday / ${snicks.length} done',
-                  style: const TextStyle(
-                      fontSize: 12.5,
+              Text('$doneToday / ${snicks.length}',
+                  style: TextStyle(
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: SnickyColors.terracotta)),
+                      color: primary)),
             ],
           ),
-          const SizedBox(height: SnickySpacing.sm),
+          const SizedBox(height: 14),
           if (hero != null)
             SnickCard(
               snick: hero,
@@ -199,50 +192,51 @@ class _HomeScreenState extends State<HomeScreen> {
                 text: doneToday > 0
                     ? 'All snicks done for today! You two are amazing 💚'
                     : 'No snicks yet — pull to refresh.'),
-          const SizedBox(height: SnickySpacing.sm),
-          if (snicks.length > 1)
-            TextButton(
-              onPressed: widget.onGoToSnicks,
-              child: const Text('See all today\'s snicks →',
-                  style: TextStyle(
-                      color: SnickyColors.terracotta,
-                      fontWeight: FontWeight.w700)),
+          if (snicks.length > 1) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: widget.onGoToSnicks,
+                child: Text('See all →',
+                    style: TextStyle(
+                        color: primary, fontWeight: FontWeight.w700)),
+              ),
             ),
-          const SizedBox(height: SnickySpacing.md),
+          ],
+          const SizedBox(height: 28),
 
           // ── progress card ──
           _ProgressCard(prog: prog, level: level),
-          const SizedBox(height: SnickySpacing.lg),
 
-          // ── notifications ──
-          Row(
-            children: [
-              const Text('Notifications',
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      fontFamily: 'Georgia')),
-              const Spacer(),
-              if (_notifications.any((n) => !(n['read'] as bool)))
-                TextButton(
-                  onPressed: () async {
-                    try {
-                      await Api.post('/notifications/read');
-                      _load(silent: true);
-                      if (mounted) context.read<AppState>().refreshUser();
-                    } catch (_) {}
-                  },
-                  child: const Text('Mark all read',
-                      style: TextStyle(
-                          fontSize: 12, color: SnickyColors.terracotta)),
-                ),
-            ],
-          ),
-          const SizedBox(height: SnickySpacing.xs),
-          if (_notifications.isEmpty)
-            const _EmptyCard(text: 'Nothing new — go do a Snick together! ✨')
-          else
-            ..._notifications.take(6).map((n) => _NotificationTile(n: n)),
+          // ── notifications (compact: latest 3) ──
+          if (_notifications.isNotEmpty) ...[
+            const SizedBox(height: 28),
+            Row(
+              children: [
+                const Text('Recent',
+                    style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        fontFamily: 'Georgia')),
+                const Spacer(),
+                if (_notifications.any((n) => !(n['read'] as bool)))
+                  TextButton(
+                    onPressed: () async {
+                      try {
+                        await Api.post('/notifications/read');
+                        _load(silent: true);
+                        if (mounted) context.read<AppState>().refreshUser();
+                      } catch (_) {}
+                    },
+                    child: Text('Mark read',
+                        style: TextStyle(fontSize: 12, color: primary)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ..._notifications.take(3).map((n) => _NotificationTile(n: n)),
+          ],
         ],
       ),
     );
@@ -262,13 +256,13 @@ class _StreakBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = SnickyColors.peach;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: SnickyColors.terracotta.withValues(alpha: 0.14),
+        color: accent.withValues(alpha: dark ? 0.18 : 0.22),
         borderRadius: BorderRadius.circular(SnickyRadius.pill),
-        border: Border.all(
-            color: SnickyColors.terracotta.withValues(alpha: 0.4)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -276,10 +270,10 @@ class _StreakBadge extends StatelessWidget {
           const Text('🔥', style: TextStyle(fontSize: 16)),
           const SizedBox(width: 5),
           Text('$days',
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  color: SnickyColors.terracotta)),
+                  color: dark ? SnickyColors.peach : SnickyColors.mutedWine)),
         ],
       ),
     );
@@ -339,7 +333,9 @@ class _CalendarStrip extends StatelessWidget {
                   height: 34,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isToday ? SnickyColors.terracotta : null,
+                    color: isToday
+                        ? Theme.of(context).colorScheme.primary
+                        : null,
                   ),
                   child: Center(
                     child: Text('${d.day}',
@@ -348,7 +344,7 @@ class _CalendarStrip extends StatelessWidget {
                             fontWeight:
                                 isToday ? FontWeight.w800 : FontWeight.w500,
                             color: isToday
-                                ? Colors.white
+                                ? Theme.of(context).colorScheme.onPrimary
                                 : Theme.of(context).colorScheme.onSurface)),
                   ),
                 ),
@@ -386,7 +382,7 @@ class _ProgressCard extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [SnickyColors.deepGreen, SnickyColors.midGreen],
+          colors: [SnickyColors.mutedWine, SnickyColors.deepWine],
         ),
         borderRadius: BorderRadius.circular(SnickyRadius.lg),
       ),
@@ -457,20 +453,13 @@ class _NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unread = !(n['read'] as bool);
+    final accent = Theme.of(context).colorScheme.primary;
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(SnickyRadius.md),
-        border: Border.all(
-          color: unread
-              ? SnickyColors.terracotta.withValues(alpha: 0.4)
-              : Theme.of(context)
-                  .colorScheme
-                  .outline
-                  .withValues(alpha: 0.1),
-        ),
+        borderRadius: BorderRadius.circular(SnickyRadius.lg),
       ),
       child: Row(
         children: [
@@ -479,7 +468,7 @@ class _NotificationTile extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: unread ? SnickyColors.terracotta : Colors.transparent,
+              color: unread ? accent : Colors.transparent,
             ),
           ),
           const SizedBox(width: 10),

@@ -55,6 +55,7 @@ class SnickyRadius {
   static const sm = 10.0;
   static const md = 16.0;
   static const lg = 22.0;
+  static const xl = 28.0;
   static const pill = 100.0;
 }
 
@@ -77,14 +78,20 @@ ThemeData snickyTheme(Brightness brightness) {
   //        text Deep Forest · secondary Secondary Green
   // DARK:  bg Deepest Forest · surface Deep Forest · elevated Secondary
   //        Green · primary Copper · accent Light Copper · text Warm Cream
-  // DAY:  bg Blush White · surface soft blush · text Ink Wine
-  // NIGHT: bg Ink Wine · surface Deep Wine-Black · text Blush White
+  // DAY:  bg Blush White · surface white · primary Muted Wine · text Ink Wine
+  // NIGHT: bg Ink Wine · surface Deep Wine · primary Peach · text Blush White
+  //        (Night Mode reference swaps: buttons become peach, banners wine)
   final bg = dark ? SnickyColors.inkWine : SnickyColors.blushWhite;
-  final surface = dark ? SnickyColors.deepWine : const Color(0xFFF6E9E4);
+  final surface = dark ? const Color(0xFF3A1A22) : Colors.white;
   final onSurface = dark ? SnickyColors.blushWhite : SnickyColors.inkWine;
   final subtle = dark
-      ? SnickyColors.blushWhite.withValues(alpha: 0.6)
-      : SnickyColors.inkWine.withValues(alpha: 0.55);
+      ? const Color(0xFF9A8288) // dusty plum-grey subtext
+      : SnickyColors.inkWine.withValues(alpha: 0.5);
+
+  // Primary CTA colour flips between modes so it always pops:
+  // Day = Muted Wine (white text), Night = Peach (ink text).
+  final primary = dark ? SnickyColors.peach : SnickyColors.mutedWine;
+  final onPrimary = dark ? SnickyColors.inkWine : Colors.white;
 
   final base = ThemeData(
     useMaterial3: true,
@@ -92,8 +99,8 @@ ThemeData snickyTheme(Brightness brightness) {
     scaffoldBackgroundColor: bg,
     colorScheme: ColorScheme(
       brightness: brightness,
-      primary: SnickyColors.mutedWine,
-      onPrimary: Colors.white,
+      primary: primary,
+      onPrimary: onPrimary,
       secondary: SnickyColors.peach,
       onSecondary: SnickyColors.inkWine,
       error: SnickyColors.danger,
@@ -101,8 +108,8 @@ ThemeData snickyTheme(Brightness brightness) {
       surface: surface,
       onSurface: onSurface,
       surfaceContainerHighest: dark
-          ? SnickyColors.mutedWine.withValues(alpha: 0.30)
-          : const Color(0xFFEFD9D0),
+          ? const Color(0xFF32252A) // charcoal plum (empty dots / chips)
+          : const Color(0xFFEFDDD6),
       outline: subtle,
     ),
   );
@@ -127,22 +134,24 @@ ThemeData snickyTheme(Brightness brightness) {
     ),
     cardTheme: CardThemeData(
       color: surface,
-      elevation: dark ? 0 : 2,
-      shadowColor: Colors.black.withValues(alpha: 0.08),
+      elevation: dark ? 0 : 6,
+      shadowColor: dark
+          ? Colors.transparent
+          : SnickyColors.mutedWine.withValues(alpha: 0.10),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SnickyRadius.lg),
+        borderRadius: BorderRadius.circular(SnickyRadius.xl),
         side: dark
-            ? BorderSide(color: SnickyColors.blush.withValues(alpha: 0.08))
+            ? BorderSide(color: SnickyColors.blushWhite.withValues(alpha: 0.05))
             : BorderSide.none,
       ),
       margin: EdgeInsets.zero,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: SnickyColors.terracotta,
-        foregroundColor: Colors.white,
+        backgroundColor: primary,
+        foregroundColor: onPrimary,
         elevation: 0,
-        minimumSize: const Size.fromHeight(52),
+        minimumSize: const Size.fromHeight(54),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SnickyRadius.pill),
         ),
@@ -161,30 +170,29 @@ ThemeData snickyTheme(Brightness brightness) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: dark
-          ? SnickyColors.deepWine
-          : const Color(0xFFF6E9E4),
+      fillColor: dark ? const Color(0xFF2A171D) : const Color(0xFFF6E9E4),
       hintStyle: TextStyle(color: subtle),
       contentPadding:
-          const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(SnickyRadius.md),
-        borderSide: BorderSide(color: subtle.withValues(alpha: 0.3)),
+        borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(SnickyRadius.md),
-        borderSide: BorderSide(color: subtle.withValues(alpha: 0.25)),
+        borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(SnickyRadius.md),
-        borderSide: const BorderSide(color: SnickyColors.terracotta, width: 1.5),
+        borderSide: BorderSide(color: primary, width: 1.5),
       ),
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor: surface,
-      selectedItemColor: SnickyColors.terracotta,
+      backgroundColor: dark ? const Color(0xFF2A171D) : Colors.white,
+      selectedItemColor: primary,
       unselectedItemColor: subtle,
       type: BottomNavigationBarType.fixed,
+      elevation: 0,
       showUnselectedLabels: true,
       selectedLabelStyle:
           const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
