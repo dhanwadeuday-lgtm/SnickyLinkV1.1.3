@@ -11,7 +11,8 @@ services:
     rootDir: backend             # Dockerfile + code live under /backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
-    dockerCommand: bash start.sh # seed once (idempotent) then run uvicorn
+    # No dockerCommand here — the Dockerfile's own CMD (bash start.sh) runs
+    # from /app where start.sh actually lives, then uvicorn serves.
     autoDeploy: true
     envVars:
       # "staging" keeps all production safety guards (Postgres, no wildcard
