@@ -50,8 +50,15 @@ class Api {
   static const _secure = FlutterSecureStorage();
 
   static Future<void> loadTokens() async {
-    _access = await _secure.read(key: 'access_token');
-    _refresh = await _secure.read(key: 'refresh_token');
+    // Secure storage can be unavailable on some platforms — degrade
+    // gracefully to a logged-out session instead of letting boot() throw.
+    try {
+      _access = await _secure.read(key: 'access_token');
+      _refresh = await _secure.read(key: 'refresh_token');
+    } catch (_) {
+      _access = null;
+      _refresh = null;
+    }
   }
 
   static Future<void> saveTokens(String access, String refresh) async {

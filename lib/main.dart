@@ -65,26 +65,63 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SnickyColors.darkGreen,
+      backgroundColor: SnickyColors.blushWhite,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SnickyLogo(size: 120),
-            const SizedBox(height: 20),
-            const SnickyWordmark(fontSize: 32),
-            const SizedBox(height: 36),
+            const SnickyLogo(size: 140),
+            const SizedBox(height: 12),
+            _splashWordmark(),
+            const SizedBox(height: 40),
             const SizedBox(
               width: 26,
               height: 26,
               child: CircularProgressIndicator(
                 strokeWidth: 2.4,
-                color: SnickyColors.roseCopper,
+                color: SnickyColors.mutedWine,
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// Splash always renders on a Blush White background, so lock the wordmark
+  /// colours to the light-mode variant regardless of system theme.
+  Widget _splashWordmark() {
+    return Column(
+      children: [
+        RichText(
+          text: const TextSpan(
+            style: TextStyle(
+              fontSize: 34,
+              fontWeight: FontWeight.w800,
+              fontFamily: 'Georgia',
+              letterSpacing: 1.0,
+            ),
+            children: [
+              TextSpan(
+                  text: 'SNICKY',
+                  style: TextStyle(color: SnickyColors.mutedWine)),
+              TextSpan(
+                  text: 'LINK',
+                  style: TextStyle(color: SnickyColors.inkWine)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'CONNECT · PLAY · GROW TOGETHER',
+          style: TextStyle(
+            fontSize: 9,
+            letterSpacing: 2.0,
+            fontWeight: FontWeight.w700,
+            color: SnickyColors.mutedWine,
+          ),
+        ),
+      ],
     );
   }
 }

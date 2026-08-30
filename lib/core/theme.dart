@@ -1,25 +1,36 @@
 import 'package:flutter/material.dart';
 
-/// SnickyLink design tokens — EXACT brand palette (non-negotiable):
-/// Copper #887368 · Light Copper #D29A8C · Warm Cream #EAD5CD ·
-/// Deep Forest #1F302E · Deepest Forest #0F1D16 · Secondary Green #2E5E47.
+/// SnickyLink design tokens — "Wine & Peach" brand palette (non-negotiable):
+/// Muted Wine #6B2B3C (primary/CTAs) · Deep Wine-Black #3A1620 (secondary /
+/// night surface) · Warm Peach #E8B99C (accent / highlights) ·
+/// Blush White #FBF4F1 (day background) · Ink Wine #1E0E13 (night background).
 class SnickyColors {
-  // Brand (exact spec values)
-  static const copper = Color(0xFF887368); // primary
-  static const roseCopper = Color(0xFFD29A8C); // accent (Light Copper)
-  static const blush = Color(0xFFEAD5CD); // Warm Cream
-  static const cream = Color(0xFFEAD5CD); // light background = Warm Cream
-  static const deepGreen = Color(0xFF1F302E); // Deep Forest (dark surface)
-  static const darkGreen = Color(0xFF0F1D16); // Deepest Forest (dark bg)
-  static const midGreen = Color(0xFF2E5E47); // Secondary Green (elevated)
+  // Brand (exact "Wine & Peach" spec values)
+  static const mutedWine = Color(0xFF6B2B3C); // primary — CTAs, brand mark
+  static const deepWine = Color(0xFF3A1620); // secondary — night surface
+  static const peach = Color(0xFFE8B99C); // accent — highlights, reveal glow
+  static const blushWhite = Color(0xFFFBF4F1); // day background
+  static const inkWine = Color(0xFF1E0E13); // night background
 
-  // Back-compat alias — always the primary copper
-  static const terracotta = copper;
+  // Brand-mark accents (from logo illustration)
+  static const leafGreen = Color(0xFF556B2F); // seedling leaves
+  static const plum = Color(0xFF6B3B6B); // seed dot / palm accents
 
-  // Semantic (derived from brand family — no blue/purple/neon)
-  static const success = Color(0xFF2E5E47); // secondary green as success
-  static const danger = Color(0xFFA05A4C); // muted copper-red
-  static const gold = Color(0xFFC9A15E); // warm brass for highlights
+  // Semantic aliases mapped onto the new palette (keep old names working
+  // across the codebase so screens don't need mass edits).
+  static const copper = mutedWine; // primary
+  static const terracotta = mutedWine; // primary alias
+  static const roseCopper = peach; // accent
+  static const blush = blushWhite; // warm light tone
+  static const cream = blushWhite; // light background
+  static const deepGreen = deepWine; // dark surface
+  static const darkGreen = inkWine; // dark background
+  static const midGreen = plum; // elevated dark accent
+
+  // Semantic
+  static const success = Color(0xFF6B8E23); // olive/leaf green as success
+  static const danger = Color(0xFFA0384B); // wine-red for destructive
+  static const gold = Color(0xFFE8B99C); // peach for highlights
 }
 
 /// Reduced-motion support (accessibility, spec section 23).
@@ -66,12 +77,14 @@ ThemeData snickyTheme(Brightness brightness) {
   //        text Deep Forest · secondary Secondary Green
   // DARK:  bg Deepest Forest · surface Deep Forest · elevated Secondary
   //        Green · primary Copper · accent Light Copper · text Warm Cream
-  final bg = dark ? SnickyColors.darkGreen : SnickyColors.cream;
-  final surface = dark ? SnickyColors.deepGreen : const Color(0xFFF3E7E1);
-  final onSurface = dark ? SnickyColors.blush : SnickyColors.deepGreen;
+  // DAY:  bg Blush White · surface soft blush · text Ink Wine
+  // NIGHT: bg Ink Wine · surface Deep Wine-Black · text Blush White
+  final bg = dark ? SnickyColors.inkWine : SnickyColors.blushWhite;
+  final surface = dark ? SnickyColors.deepWine : const Color(0xFFF6E9E4);
+  final onSurface = dark ? SnickyColors.blushWhite : SnickyColors.inkWine;
   final subtle = dark
-      ? SnickyColors.blush.withValues(alpha: 0.6)
-      : SnickyColors.deepGreen.withValues(alpha: 0.6);
+      ? SnickyColors.blushWhite.withValues(alpha: 0.6)
+      : SnickyColors.inkWine.withValues(alpha: 0.55);
 
   final base = ThemeData(
     useMaterial3: true,
@@ -79,17 +92,17 @@ ThemeData snickyTheme(Brightness brightness) {
     scaffoldBackgroundColor: bg,
     colorScheme: ColorScheme(
       brightness: brightness,
-      primary: SnickyColors.copper,
+      primary: SnickyColors.mutedWine,
       onPrimary: Colors.white,
-      secondary: SnickyColors.midGreen,
-      onSecondary: Colors.white,
+      secondary: SnickyColors.peach,
+      onSecondary: SnickyColors.inkWine,
       error: SnickyColors.danger,
       onError: Colors.white,
       surface: surface,
       onSurface: onSurface,
-      surfaceContainerHighest:
-          dark ? SnickyColors.midGreen.withValues(alpha: 0.35)
-               : const Color(0xFFE0C9BF),
+      surfaceContainerHighest: dark
+          ? SnickyColors.mutedWine.withValues(alpha: 0.30)
+          : const Color(0xFFEFD9D0),
       outline: subtle,
     ),
   );
@@ -149,8 +162,8 @@ ThemeData snickyTheme(Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: dark
-          ? SnickyColors.deepGreen
-          : const Color(0xFFF3E7E1),
+          ? SnickyColors.deepWine
+          : const Color(0xFFF6E9E4),
       hintStyle: TextStyle(color: subtle),
       contentPadding:
           const EdgeInsets.symmetric(horizontal: 20, vertical: 16),

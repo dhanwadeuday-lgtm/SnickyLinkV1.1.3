@@ -2,79 +2,57 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 
-/// SnickyLink lotus + needle brand mark (painted, matches the logo).
+/// SnickyLink brand mark — the hands + seedling illustration (Wine & Peach).
+/// Uses the bundled logo asset with a painted fallback so it renders even if
+/// the image fails to load.
 class SnickyLogo extends StatelessWidget {
   final double size;
   const SnickyLogo({super.key, this.size = 80});
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(size: Size(size, size), painter: _LotusPainter());
+    return Image.asset(
+      'assets/logo/snickylink_mark.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) =>
+          CustomPaint(size: Size(size, size), painter: _SeedlingPainter()),
+    );
   }
 }
 
-class _LotusPainter extends CustomPainter {
+/// Simple painted fallback (peach circle + green seedling) if the asset is
+/// unavailable — keeps splash/pairing screens from breaking.
+class _SeedlingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    final paint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [SnickyColors.roseCopper, SnickyColors.terracotta],
-      ).createShader(Rect.fromLTWH(0, 0, w, h))
-      ..style = PaintingStyle.fill;
+    final circle = Paint()..color = SnickyColors.peach;
+    canvas.drawCircle(Offset(w * .5, h * .62), w * .34, circle);
 
-    // center petal
-    final center = Path()
-      ..moveTo(w * .5, h * .05)
-      ..quadraticBezierTo(w * .62, h * .35, w * .5, h * .62)
-      ..quadraticBezierTo(w * .38, h * .35, w * .5, h * .05);
-    canvas.drawPath(center, paint);
+    final stem = Paint()
+      ..color = SnickyColors.leafGreen
+      ..strokeWidth = h * .04
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(w * .5, h * .5), Offset(w * .5, h * .15), stem);
 
-    // side petals
+    final leaf = Paint()..color = SnickyColors.leafGreen;
     for (final flip in [1, -1]) {
       final p = Path()
-        ..moveTo(w * .5, h * .6)
-        ..quadraticBezierTo(
-            w * (.5 + .28 * flip), h * .38, w * (.5 + .3 * flip), h * .12)
-        ..quadraticBezierTo(
-            w * (.5 + .42 * flip), h * .42, w * .5, h * .6);
-      canvas.drawPath(p, paint);
-      final p2 = Path()
-        ..moveTo(w * .5, h * .62)
-        ..quadraticBezierTo(
-            w * (.5 + .42 * flip), h * .5, w * (.5 + .47 * flip), h * .28)
-        ..quadraticBezierTo(
-            w * (.5 + .52 * flip), h * .55, w * .5, h * .62);
-      canvas.drawPath(p2, paint);
+        ..moveTo(w * .5, h * .22)
+        ..quadraticBezierTo(w * (.5 + .28 * flip), h * .05,
+            w * (.5 + .34 * flip), h * .2)
+        ..quadraticBezierTo(w * (.5 + .18 * flip), h * .26, w * .5, h * .22);
+      canvas.drawPath(p, leaf);
     }
-
-    // needle
-    final needle = Paint()
-      ..color = SnickyColors.midGreen
-      ..strokeWidth = h * .035
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(
-        Offset(w * .08, h * .68), Offset(w * .92, h * .6), needle);
-    // thread loop
-    final thread = Paint()
-      ..color = SnickyColors.terracotta
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = h * .03
-      ..strokeCap = StrokeCap.round;
-    final loop = Path()
-      ..moveTo(w * .62, h * .64)
-      ..cubicTo(w * .85, h * .52, w * .95, h * .72, w * .72, h * .74)
-      ..quadraticBezierTo(w * .45, h * .8, w * .3, h * .88);
-    canvas.drawPath(loop, thread);
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Wordmark: "Snicky" terracotta + "Link" green, tagline underneath.
+/// Wordmark: "SNICKY" wine + "LINK" wine/blush, tagline underneath.
 class SnickyWordmark extends StatelessWidget {
   final double fontSize;
   final bool tagline;
@@ -91,30 +69,30 @@ class SnickyWordmark extends StatelessWidget {
               fontSize: fontSize,
               fontWeight: FontWeight.w800,
               fontFamily: 'Georgia',
-              letterSpacing: 0.5,
+              letterSpacing: 1.0,
             ),
             children: [
               const TextSpan(
-                  text: 'Snicky',
-                  style: TextStyle(color: SnickyColors.terracotta)),
+                  text: 'SNICKY',
+                  style: TextStyle(color: SnickyColors.mutedWine)),
               TextSpan(
-                  text: 'Link',
+                  text: 'LINK',
                   style: TextStyle(
                       color: dark
-                          ? SnickyColors.blush
-                          : SnickyColors.deepGreen)),
+                          ? SnickyColors.blushWhite
+                          : SnickyColors.inkWine)),
             ],
           ),
         ),
         if (tagline) ...[
           const SizedBox(height: 4),
           Text(
-            '— CONNECT · PLAY · GROW TOGETHER —',
+            'CONNECT · PLAY · GROW TOGETHER',
             style: TextStyle(
-              fontSize: fontSize * 0.26,
-              letterSpacing: 1.6,
-              fontWeight: FontWeight.w600,
-              color: SnickyColors.terracotta.withValues(alpha: 0.85),
+              fontSize: fontSize * 0.24,
+              letterSpacing: 2.0,
+              fontWeight: FontWeight.w700,
+              color: SnickyColors.peach,
             ),
           ),
         ],
