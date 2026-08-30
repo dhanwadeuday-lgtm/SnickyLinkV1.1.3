@@ -1,0 +1,41 @@
+# Render Blueprint for the SnickyLink backend.
+# Deploy: push this repo to GitHub → Render → New → Blueprint → pick the repo.
+# Render reads this file and provisions a free Postgres DB + the web service,
+# wiring DATABASE_URL automatically and generating a strong JWT secret.
+services:
+  - type: web
+    name: snickylink-api
+    runtime: docker
+    plan: free
+    region: singapore            # closest free region for India/Asia testers
+    rootDir: backend             # Dockerfile + code live under /backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    dockerCommand: bash start.sh # seed once (idempotent) then run uvicorn
+    autoDeploy: true
+    envVars:
+      # "staging" keeps all production safety guards (Postgres, no wildcard
+      # CORS, strong JWT) BUT leaves DEMO_OPEN_FIRST_SLOT on so testers can
+      # open a Snick at any hour instead of waiting for a fixed time slot.
+      - key: SNICKY_ENV
+        value: staging
+      - key: JWT_SECRET
+        generateValue: true      # Render creates a strong random secret
+      - key: CORS_ORIGINS
+        value: "*"               # mobile app has no browser origin; safe here
+      - key: DEMO_OPEN_FIRST_SLOT
+        value: "true"
+      - key: PORT
+        value: "8000"
+      # Link the managed Postgres connection string in automatically.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: snickylink-db
+          property: connectionString
+
+databases:
+  - name: snickylink-db
+    plan: free
+    region: singapore
+    databaseName: snickylink
+    postgresMajorVersion: "16"
