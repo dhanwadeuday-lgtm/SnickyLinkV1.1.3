@@ -1,0 +1,12 @@
+fastapi>=0.115
+uvicorn[standard]>=0.34
+sqlalchemy>=2.0
+pydantic>=2.8
+pydantic[email]>=2.8
+PyJWT>=2.9
+Pillow>=10.0
+python-multipart>=0.0.9
+psycopg[binary]>=3.2
+redis>=5.2
+google-auth>=2.35
+openpyxl>=3.1

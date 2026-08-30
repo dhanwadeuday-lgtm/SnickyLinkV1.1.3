@@ -1,0 +1,19 @@
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    depends_on: [postgres, redis]
+    volumes: ["media:/data/media"]
+    ports: ["8000:8000"]
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: snickylink
+      POSTGRES_USER: snickylink
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+  redis:
+    image: redis:7-alpine
+volumes:
+  pgdata:
+  media:
