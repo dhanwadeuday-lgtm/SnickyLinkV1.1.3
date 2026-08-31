@@ -1412,8 +1412,12 @@ def admin_resolve_report(report_id: str, body: ReportResolveIn,
 def admin_users(user: models.User = Depends(get_current_user),
                 db: Session = Depends(get_db)):
     require_admin(user)
-    rows = db.query(models.User).limit(200).all()
-    return ok({"users": [{"id": u.id, "display_name": u.display_name,
+    rows = (db.query(models.User)
+            .order_by(models.User.created_at.desc())
+            .limit(500).all())
+    return ok({"count": len(rows),
+               "users": [{"id": u.id, "email": u.email,
+                          "display_name": u.display_name,
                           "suspended": u.suspended, "is_admin": u.is_admin,
                           "created_at": u.created_at.isoformat() + "Z"}
                          for u in rows]})
